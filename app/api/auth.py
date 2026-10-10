@@ -1,13 +1,14 @@
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import discord
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 
 from app.api.deps import get_current_discord_id, get_current_token
 from app.bot.client import bot_client
 from app.db import db
 from app.models import ProfileResponse, ProfileUpdateBody, RequestOtpBody, TokenResponse, VerifyOtpBody
 from app.utils.currency import is_valid_currency
+from app.utils.rate_limit import limiter
 from app.utils.security import invalidate_session, issue_otp, issue_session, verify_otp
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -15,7 +16,8 @@ me_router = APIRouter(prefix="/api/me", tags=["profile"])
 
 
 @router.post("/request-otp")
-async def request_otp(body: RequestOtpBody) -> dict:
+@limiter.limit("3/minute")
+async def request_otp(request: Request, body: RequestOtpBody) -> dict:
     user = db.get_user_by_username(body.username)
     if user is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No FinBot user with that Discord username. Run /register in Discord first.")
@@ -34,7 +36,8 @@ async def request_otp(body: RequestOtpBody) -> dict:
 
 
 @router.post("/verify-otp", response_model=TokenResponse)
-async def verify_otp_route(body: VerifyOtpBody) -> TokenResponse:
+@limiter.limit("5/minute")
+async def verify_otp_route(request: Request, body: VerifyOtpBody) -> TokenResponse:
     user = db.get_user_by_username(body.username)
     if user is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No FinBot user with that Discord username.")

@@ -98,10 +98,11 @@ expense and used to `/edit`/`/delete` it later.
    `/register` last recorded — the bot keeps this in sync).
 2. `POST /api/auth/request-otp` looks up your Discord ID from that username, generates a
    6-digit code valid for **15 minutes**, stores it in the fragment, and has the running
-   bot DM it to you directly (same process, no separate delivery service).
+   bot DM it to you directly (same process, no separate delivery service). Requests are
+   limited to **3 per minute per IP address**.
 3. You enter the code on the dashboard; `POST /api/auth/verify-otp` checks it against the
-   stored OTP. On success, it issues a bearer session token valid for **3 hours** and
-   deletes the OTP.
+   stored OTP. Verification attempts are limited to **5 per minute per IP address**. On
+   success, it issues a bearer session token valid for **3 hours** and deletes the OTP.
 4. The dashboard stores the token in `localStorage` and sends it as
    `Authorization: Bearer <token>` on every subsequent `/api/*` call. The server resolves
    it back to a Discord ID via the sessions stored in the fragment.

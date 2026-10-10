@@ -62,6 +62,12 @@ document.body.addEventListener("htmx:responseError", (e) => {
   }
 });
 
+// Chart.js instances deliberately live outside Alpine's reactive x-data object.
+// Alpine proxies every property of the returned component object, and a Chart.js
+// instance (canvas refs, internal WeakMaps, getters) does not survive being
+// wrapped in a reactive Proxy — it silently fails to render with no visible error.
+const chartInstances = {};
+
 function dashboard() {
   return {
     tab: "overview",
@@ -69,7 +75,6 @@ function dashboard() {
     summary: { today: {}, week: {}, month: {} },
     editing: null,
     editModalOpen: false,
-    charts: {},
 
     async init() {
       try {
@@ -137,8 +142,8 @@ function dashboard() {
     renderChart(key, type, data) {
       const canvas = document.getElementById(`chart-${key}`);
       if (!canvas) return;
-      if (this.charts[key]) this.charts[key].destroy();
-      this.charts[key] = new Chart(canvas, {
+      if (chartInstances[key]) chartInstances[key].destroy();
+      chartInstances[key] = new Chart(canvas, {
         type,
         data,
         options: {

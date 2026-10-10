@@ -4,6 +4,8 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
 
 from app.api.auth import me_router, router as auth_router
 from app.api.expenses import router as expenses_router
@@ -11,6 +13,7 @@ from app.api.stats import router as stats_router
 from app.bot.client import bot_client
 from app.config import settings
 from app.db import db
+from app.utils.rate_limit import limiter
 from app.web.routes import router as web_router
 
 logging.basicConfig(level=logging.INFO)
@@ -47,6 +50,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="FinBot", lifespan=lifespan)
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 app.mount("/static", StaticFiles(directory="app/web/static"), name="static")
 
