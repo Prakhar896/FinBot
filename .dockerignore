@@ -1,9 +1,0 @@
-virt/
-.venv/
-__pycache__/
-*.pyc
-.env
-.git/
-.gitignore
-PROJECT_CHAT.md
-README.md
