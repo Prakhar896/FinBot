@@ -1,4 +1,4 @@
-from app.routers.helpers import exceptions
+from src.routers.helpers import exceptions
 from fastapi import HTTPException
 
 def translate_error_responses(*args: exceptions.AppError | HTTPException) -> dict:

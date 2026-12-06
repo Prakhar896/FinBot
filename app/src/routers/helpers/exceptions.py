@@ -2,7 +2,7 @@ from abc import ABC, ABCMeta, abstractmethod
 from enum import Enum, EnumMeta
 from fastapi import HTTPException
 from fastapi.responses import JSONResponse
-from app.routers.helpers import responses
+from src.routers.helpers import responses
 
 class SrcDefinition(Enum):
     @property

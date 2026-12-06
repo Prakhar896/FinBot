@@ -4,10 +4,10 @@ from typing import Optional, List, TYPE_CHECKING
 from uuid import uuid4, UUID as UUIDType
 from sqlalchemy import String, Integer, Numeric, UUID, Text, DateTime, ForeignKey, Enum as SAEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from app.database.factory import Base
+from src.database.factory import Base
 
 if TYPE_CHECKING:
-    from app.entities import Expense
+    from src.entities import Expense
 
 class User(Base):
     __tablename__ = "users"

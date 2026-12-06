@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 from fastapi import APIRouter
-from app.routers.helpers import responses, utils, exceptions
+from src.routers.helpers import responses, utils, exceptions
 
 router = APIRouter(
     tags=["Root"]

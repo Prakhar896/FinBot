@@ -4,9 +4,9 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
-from app.routers.helpers.exceptions import AppError
-from app.routers.helpers.responses import ErrorResponse
-from app.routers.root.controller import router as rootRouter
+from src.routers.helpers.exceptions import AppError
+from src.routers.helpers.responses import ErrorResponse
+from src.routers.root.controller import router as rootRouter
 
 origins = ["*"]
 

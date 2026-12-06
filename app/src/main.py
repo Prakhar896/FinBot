@@ -4,10 +4,10 @@ load_dotenv()
 
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
-from app.api.config import configure_app
-from app.api.logging import configure_logging, LogLevels
-from app.database.factory import setup_db, dispose_engine
-from app.entities import *
+from src.api.config import configure_app
+from src.api.logging import configure_logging, LogLevels
+from src.database.factory import setup_db, dispose_engine
+from src.entities import *
 
 configure_logging(level=LogLevels.warn)
 
