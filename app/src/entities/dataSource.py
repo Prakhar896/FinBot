@@ -23,7 +23,13 @@ class DataSource(Base):
     )
     
     key: Mapped[str] = mapped_column(
-        String(200)
+        String(200),
+        unique=True
+    )
+    
+    created: Mapped[datetime.datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.datetime.now(datetime.timezone.utc)
     )
     
     # Relationship 1 FK

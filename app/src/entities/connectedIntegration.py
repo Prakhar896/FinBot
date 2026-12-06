@@ -14,7 +14,8 @@ class ConnectedIntegration(Base):
     __tablename__ = "connectedIntegrations"
     
     integrationID: Mapped[str] = mapped_column(
-        String
+        String,
+        primary_key=True
     )
     
     type: Mapped[IntegrationType] = mapped_column(

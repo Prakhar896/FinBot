@@ -7,7 +7,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from src.database.factory import Base
 
 if TYPE_CHECKING:
-    from src.entities import Expense, ConnectedIntegration, DataSource
+    from src.entities import Expense, ConnectedIntegration, DataSource, Chat
 
 class User(Base):
     __tablename__ = "users"
@@ -83,6 +83,13 @@ class User(Base):
     
     # Relationship 3: User has many DataSources
     dataSources: Mapped[List['DataSource']] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+        passive_deletes=True
+    )
+    
+    # Relationship 4: User has many Chats
+    chats: Mapped[List['Chat']] = relationship(
         back_populates="user",
         cascade="all, delete-orphan",
         passive_deletes=True
