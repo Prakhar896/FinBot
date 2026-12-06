@@ -33,7 +33,7 @@ class ConnectedIntegration(Base):
         nullable=False
     )
     
-    # Relationship 1: Expense belongs to a User
+    # Relationship 1: ConnectedIntegration belongs to a User
     user: Mapped['User'] = relationship(
         back_populates="integrations"
     )
