@@ -7,7 +7,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from src.database.factory import Base
 
 if TYPE_CHECKING:
-    from src.entities import Expense
+    from src.entities import Expense, ConnectedIntegration
 
 class User(Base):
     __tablename__ = "users"
@@ -69,6 +69,13 @@ class User(Base):
     
     # Relationship 1: User has many Expenses
     expenses: Mapped[List['Expense']] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+        passive_deletes=True
+    )
+    
+    # Relationship 2: User has many ConnectedIntegrations
+    integrations: Mapped[List['ConnectedIntegration']] = relationship(
         back_populates="user",
         cascade="all, delete-orphan",
         passive_deletes=True
