@@ -19,7 +19,47 @@ class User(Base):
     )
     
     username: Mapped[str] = mapped_column(
+        String(200),
+        unique=True
+    )
+    
+    email: Mapped[str] = mapped_column(
+        String(200),
+        unique=True
+    )
+    
+    pwd_hash: Mapped[str] = mapped_column(
+        Text
+    )
+    
+    fname: Mapped[Optional[str]] = mapped_column(
         String(200)
+    )
+    
+    lname: Mapped[Optional[str]] = mapped_column(
+        String(200)
+    )
+    
+    tokenVer: Mapped[int] = mapped_column(
+        Integer,
+        default=0
+    )
+    
+    emailVerified: Mapped[bool] = mapped_column(
+        default=False
+    )
+    
+    verificationCode: Mapped[Optional[str]] = mapped_column(
+        String(100)
+    )
+    
+    lastLogin: Mapped[Optional[datetime.datetime]] = mapped_column(
+        DateTime(timezone=True),
+        default=None
+    )
+    
+    resetToken: Mapped[Optional[str]] = mapped_column(
+        String(100)
     )
     
     created: Mapped[datetime.datetime] = mapped_column(
@@ -33,3 +73,19 @@ class User(Base):
         cascade="all, delete-orphan",
         passive_deletes=True
     )
+    
+    @property
+    def displayName(self) -> str:
+        if self.fname and self.lname:
+            return f"{self.fname} {self.lname}"
+        return self.username
+    
+    def __repr__(self) -> str:
+        return "<User id='{self.id}' username='{self.username}' \
+                email='{self.email}' fname='{self.fname}' \
+                lname='{self.lname}' lastLogin='{self.lastLogin}' \
+                emailVerified='{self.emailVerified}' verificationCode='{self.verificationCode}' \
+                resetToken='{self.resetToken}' created='{self.created}'>".format(self=self)
+    
+    def __str__(self) -> str:
+        return self.__repr__()
