@@ -18,12 +18,21 @@ class Expense(Base):
         default=uuid4
     )
     
+    name: Mapped[str] = mapped_column(
+        String(200)
+    )
+    
     amount: Mapped[Decimal] = mapped_column(
         Numeric(precision=10, scale=2),
         nullable=False
     )
     
-    title: Mapped[Optional[str]] = mapped_column(
+    currency: Mapped[str] = mapped_column(
+        String(10),
+        default="SGD"
+    )
+    
+    merchant: Mapped[Optional[str]] = mapped_column(
         String(200)
     )
     
@@ -43,7 +52,7 @@ class Expense(Base):
         String(200)
     )
     
-    created: Mapped[datetime.datetime] = mapped_column(
+    timestamp: Mapped[datetime.datetime] = mapped_column(
         DateTime(timezone=True),
         default=lambda: datetime.datetime.now(datetime.timezone.utc)
     )
