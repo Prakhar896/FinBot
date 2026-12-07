@@ -3,6 +3,7 @@ from decimal import Decimal
 from typing import Optional, List, TYPE_CHECKING
 from uuid import uuid4, UUID as UUIDType
 from sqlalchemy import String, Integer, Numeric, UUID, Text, DateTime, ForeignKey, Enum as SAEnum
+from sqlalchemy.dialects.sqlite import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from src.database.factory import Base
 
@@ -50,6 +51,11 @@ class Expense(Base):
     
     category: Mapped[Optional[str]] = mapped_column(
         String(200)
+    )
+    
+    extraInfo: Mapped[JSONB] = mapped_column(
+        JSONB,
+        default=dict
     )
     
     timestamp: Mapped[datetime.datetime] = mapped_column(
