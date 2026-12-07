@@ -1,0 +1,6 @@
+virt/
+.env
+.DS_Store
+__pycache__/
+app.log
+finbot.db
