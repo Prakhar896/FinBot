@@ -257,44 +257,44 @@ class ProfileService:
         
     #     return
     
-    # @staticmethod
-    # def verifyEmail(request: models.VerifyEmailRequest, db: Session) -> bool:
-    #     """Verify a user's email using the provided verification code.
+    @staticmethod
+    def verifyEmail(request: models.VerifyEmailRequest, db: Session) -> bool:
+        """Verify a user's email using the provided verification code.
 
-    #     Args:
-    #         request (models.VerifyEmailRequest): The email verification request containing email and code.
-    #         db (Session): The SQLAlchemy database session.
+        Args:
+            request (models.VerifyEmailRequest): The email verification request containing email and code.
+            db (Session): The SQLAlchemy database session.
 
-    #     Raises:
-    #         exceptions.NotFoundError: If the user with the specified email does not exist.
-    #         exceptions.DatabaseError: If a database error occurs during the verification process.
+        Raises:
+            exceptions.NotFoundError: If the user with the specified email does not exist.
+            exceptions.DatabaseError: If a database error occurs during the verification process.
 
-    #     Returns:
-    #         bool: True if verification is successful, False otherwise.
-    #     """
+        Returns:
+            bool: True if verification is successful, False otherwise.
+        """
         
-    #     user = ProfileService.getUserEntity(db, email=request.email)
+        user = ProfileService.getUserEntity(db, email=request.email)
         
-    #     if user is None:
-    #         return False
+        if user is None:
+            return False
         
-    #     if user.emailVerified:
-    #         return True
-    #     if user.verificationCode != request.verificationCode:
-    #         return False
+        if user.emailVerified:
+            return True
+        if user.verificationCode != request.verificationCode:
+            return False
         
-    #     try:
-    #         user.emailVerified = True
-    #         user.verificationCode = None
-    #         db.commit()
-    #         db.refresh(user)
-    #     except Exception as e:
-    #         logging.error(Srcs.VERIFY_EMAIL.msg("Failed to verify email for user ID '{}'; error: {}".format(user.id, e)))
-    #         raise exceptions.DatabaseError(
-    #             internal="Failed to verify email for user ID '{}'; error: {}".format(user.id, e)
-    #         ).src(Srcs.VERIFY_EMAIL) from e
+        try:
+            user.emailVerified = True
+            user.verificationCode = None
+            db.commit()
+            db.refresh(user)
+        except Exception as e:
+            logging.error(Srcs.VERIFY_EMAIL.msg("Failed to verify email for user ID '{}'; error: {}".format(user.id, e)))
+            raise exceptions.DatabaseError(
+                internal="Failed to verify email for user ID '{}'; error: {}".format(user.id, e)
+            ).src(Srcs.VERIFY_EMAIL) from e
         
-    #     return True
+        return True
     
     # @staticmethod
     # def clearSessions(authCtx: AuthContext, db: Session, targetUserID: str | None=None):

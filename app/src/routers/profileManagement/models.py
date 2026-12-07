@@ -26,3 +26,7 @@ class UserModel(UserBase):
 
 class UserCreate(UserBase):
     password: str
+
+class VerifyEmailRequest(BaseModel):
+    email: EmailStr
+    verificationCode: str
