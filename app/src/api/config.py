@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from src.routers.helpers.exceptions import AppError
 from src.routers.helpers.responses import ErrorResponse
-from src.routers.root.controller import router as rootRouter
+from src.routers import rootRouter, profileRouter, authRouter
 
 origins = ["*"]
 
@@ -51,6 +51,8 @@ def orchestrate_middleware(app: FastAPI):
 
 def register_routes(app: FastAPI):
     app.include_router(rootRouter)
+    app.include_router(profileRouter)
+    app.include_router(authRouter)
 
 def configure_app(app: FastAPI):
     add_exception_handlers(app)
