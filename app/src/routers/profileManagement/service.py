@@ -4,7 +4,7 @@ from sqlalchemy import func, or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from src import entities
-# from src.emailCentre import EmailCentre, VerifyEmail, AdminPasswordResetEmail
+from src.emailCentre import EmailCentre, VerifyEmail
 from src.services import Encryption, Universal
 from src.routers.helpers import exceptions
 from src.routers.helpers.utils import AuthContext
@@ -131,40 +131,40 @@ class ProfileService:
                 internal="Failed to create user; error: {}".format(e)
             ).src(Srcs.CREATE_USER) from e
     
-    # @staticmethod
-    # def invokeEmailVerificationFlow(user: entities.User, db: Session, ignoreCurrentStatus: bool=False) -> bool:
-    #     """Invoke the email verification flow for a user. In other words, generate a verification code, store it, and dispatch a verification email.
+    @staticmethod
+    def invokeEmailVerificationFlow(user: entities.User, db: Session, ignoreCurrentStatus: bool=False) -> bool:
+        """Invoke the email verification flow for a user. In other words, generate a verification code, store it, and dispatch a verification email.
 
-    #     Args:
-    #         user (entities.User): The user entity for whom to invoke the email verification flow.
-    #         db (Session): The SQLAlchemy database session.
-    #         ignoreCurrentStatus (bool, optional): Whether to ignore the current email verification status. Defaults to False.
+        Args:
+            user (entities.User): The user entity for whom to invoke the email verification flow.
+            db (Session): The SQLAlchemy database session.
+            ignoreCurrentStatus (bool, optional): Whether to ignore the current email verification status. Defaults to False.
 
-    #     Raises:
-    #         exceptions.DatabaseError: If a database error occurs during the verification process.
+        Raises:
+            exceptions.DatabaseError: If a database error occurs during the verification process.
 
-    #     Returns:
-    #         bool: True if the verification email was dispatched, False otherwise.
-    #     """
+        Returns:
+            bool: True if the verification email was dispatched, False otherwise.
+        """
         
-    #     if user.emailVerified and not ignoreCurrentStatus:
-    #         return False
+        if user.emailVerified and not ignoreCurrentStatus:
+            return False
         
-    #     try:
-    #         code = Universal.generateUniqueID(6)
-    #         user.verificationCode = code
-    #         db.commit()
-    #         db.refresh(user)
-    #     except Exception as e:
-    #         logging.error(Srcs.INVOKE_EMAIL_VER.msg("Failed to set verification code for user ID '{}'; error: {}".format(user.id, e)))
-    #         raise exceptions.DatabaseError(
-    #             internal="Failed to set verification code for user ID '{}'; error: {}".format(user.id, e)
-    #         ).src(Srcs.INVOKE_EMAIL_VER) from e
+        try:
+            code = Universal.generateUniqueID(6)
+            user.verificationCode = code
+            db.commit()
+            db.refresh(user)
+        except Exception as e:
+            logging.error(Srcs.INVOKE_EMAIL_VER.msg("Failed to set verification code for user ID '{}'; error: {}".format(user.id, e)))
+            raise exceptions.DatabaseError(
+                internal="Failed to set verification code for user ID '{}'; error: {}".format(user.id, e)
+            ).src(Srcs.INVOKE_EMAIL_VER) from e
         
-    #     EmailCentre.dispatch(VerifyEmail(user))
-    #     logging.info(Srcs.INVOKE_EMAIL_VER.msg("Dispatched email verification to user ID '{}'.".format(user.id)))
+        EmailCentre.dispatch(VerifyEmail(user))
+        logging.info(Srcs.INVOKE_EMAIL_VER.msg("Dispatched email verification to user ID '{}'.".format(user.id)))
         
-    #     return True
+        return True
     
     # @staticmethod
     # def updateUser(userData: models.UserUpdate, targetUser: entities.User, db: Session) -> models.UserModel:

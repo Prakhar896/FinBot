@@ -33,7 +33,7 @@ router = APIRouter(
 def create_user(payload: models.UserCreate, db: db_required) -> responses.MessageResponse:
     newUser = ProfileService.createUser(payload, db)
     
-    # ProfileService.invokeEmailVerificationFlow(newUser, db)
+    ProfileService.invokeEmailVerificationFlow(newUser, db)
     
     return responses.MessageResponse(
         detail="User account created successfully. Please login to access your account.",

@@ -8,6 +8,7 @@ from src.api.config import configure_app
 from src.api.logging import configure_logging, LogLevels
 from src.database.factory import setup_db, dispose_engine
 from src.entities import *
+from src.emailCentre import EmailCentre
 
 configure_logging(level=LogLevels.warn)
 
@@ -15,6 +16,9 @@ configure_logging(level=LogLevels.warn)
 async def lifespan(app: FastAPI):
     # Create tables and setup database
     setup_db()
+    
+    # Setup email services
+    EmailCentre.setup()
     
     print("LIFESPAN SETUP: Starting FinBot API...")
     
