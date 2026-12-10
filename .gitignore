@@ -8,3 +8,4 @@ __pycache__/
 app.log
 finbot.db
 container-finbot.db
+liteStore.json

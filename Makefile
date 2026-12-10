@@ -51,3 +51,6 @@ genrevision: ## Generate a new database revision with alembic (usage: make genre
 restart: stop run ## Restart the Docker container
 
 rebuild: stop build run ## Rebuild and restart the Docker container
+
+genspec: ## Generate the OpenAPI spec file
+	python openapigen.py
