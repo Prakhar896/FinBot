@@ -166,54 +166,74 @@ class ProfileService:
         
         return True
     
-    # @staticmethod
-    # def updateUser(userData: models.UserUpdate, targetUser: entities.User, db: Session) -> models.UserModel:
-    #     """Update an existing user's information.
+    @staticmethod
+    def updateUser(userData: models.UserUpdate, targetUser: entities.User, db: Session) -> models.UserModel:
+        """Update an existing user's information.
 
-    #     Args:
-    #         userData (models.UserUpdate): The data for updating the user.
-    #         targetUser (entities.User): The user entity to be updated.
-    #         db (Session): The SQLAlchemy database session.
+        Args:
+            userData (models.UserUpdate): The data for updating the user.
+            targetUser (entities.User): The user entity to be updated.
+            db (Session): The SQLAlchemy database session.
 
-    #     Raises:
-    #         exceptions.NotFoundError: If the user to be updated does not exist.
-    #         exceptions.DatabaseError: If a database error occurs during the update.
+        Raises:
+            exceptions.ServiceError: If the user to be updated does not exist.
+            exceptions.DatabaseError: If a database error occurs during the update.
 
-    #     Returns:
-    #         'models.UserModel': The updated user model DTO.
-    #     """
-    #     if targetUser is None:
-    #         raise exceptions.NotFoundError(
-    #             internal="User with ID '{}' not found.".format(userData.id),
-    #             public="The specified user does not exist."
-    #         ).src(Srcs.UPDATE_USER)
+        Returns:
+            'models.UserModel': The updated user model DTO.
+        """
+        if targetUser is None:
+            raise exceptions.ServiceError(
+                internal="User not provided."
+            ).src(Srcs.UPDATE_USER)
         
-    #     try:
-    #         # Update fields, if provided
-    #         if userData.username is not None:
-    #             targetUser.username = userData.username
-    #         if userData.email is not None:
-    #             targetUser.email = userData.email
-    #         if userData.fname is not None:
-    #             targetUser.fname = userData.fname
-    #         if userData.lname is not None:
-    #             targetUser.lname = userData.lname
-    #         if userData.contact is not None:
-    #             targetUser.contact = userData.contact
-    #         if userData.role is not None:
-    #             targetUser.role = userData.role
+        changes = []
+        
+        try:
+            # Update fields, if provided
+            if userData.username is not None and userData.username != targetUser.username:
+                targetUser.username = userData.username
+                changes.append("username")
             
-    #         db.commit()
-    #         db.refresh(targetUser)
-    #     except Exception as e:
-    #         logging.error(Srcs.UPDATE_USER.msg("Failed to update user; error: {}".format(e)))
-    #         raise exceptions.DatabaseError(
-    #             internal="Failed to update user; error: {}".format(e)
-    #         ).src(Srcs.UPDATE_USER) from e
+            if userData.email is not None and userData.email != targetUser.email:
+                # Change email verification status if email is updated
+                targetUser.email = userData.email
+                targetUser.emailVerified = False
+                changes.append("email")
+            
+            if userData.fname is not None and userData.fname != targetUser.fname:
+                targetUser.fname = userData.fname
+                changes.append("fname")
+            
+            if userData.lname is not None and userData.lname != targetUser.lname:
+                targetUser.lname = userData.lname
+                changes.append("lname")
+            
+            db.commit()
+            db.refresh(targetUser)
+        except Exception as e:
+            raise exceptions.DatabaseError(
+                internal="Failed to update user; error: {}".format(e)
+            ).src(Srcs.UPDATE_USER) from e
         
-    #     logging.info(Srcs.UPDATE_USER.msg("Updated user with ID '{}'.".format(targetUser.id)))
+        logging.info(Srcs.UPDATE_USER.msg("Updated user with ID '{}'.".format(targetUser.id)))
         
-    #     return models.UserModel.from_orm(targetUser)
+        if changes:
+            try:
+                log = entities.ActivityLog(
+                    title="Profile Updated",
+                    description="Updated fields: {}".format(", ".join(changes)),
+                    userID=targetUser.id
+                )
+                db.add(log)
+                db.commit()
+            except Exception as e:
+                logging.warning(Srcs.UPDATE_USER.msg("Failed to log profile update for user ID '{}'; error: {}".format(targetUser.id, e)))
+            
+            if "email" in changes:
+                ProfileService.invokeEmailVerificationFlow(targetUser, db)
+        
+        return models.UserModel.from_orm(targetUser)
     
     # @staticmethod
     # def deleteUser(db: Session, targetUser: entities.User, requestingUser: entities.User | None=None) -> None:

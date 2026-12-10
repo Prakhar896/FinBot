@@ -75,3 +75,13 @@ def resend_verification(ctx: auth, db: db_required) -> responses.MessageResponse
     
     ProfileService.invokeEmailVerificationFlow(ctx.user, db)
     return responses.MessageResponse(detail="Verification code resent successfully.")
+
+@router.post(
+    "/update", 
+    description="Update user profile information.",
+    responses=utils.translate_error_responses(
+        exceptions.AppError()
+    )
+)
+def update_profile(ctx: auth, data: models.UserUpdate, db: db_required) -> models.UserModel:
+    return ProfileService.updateUser(data, ctx.user, db)

@@ -27,6 +27,12 @@ class UserModel(UserBase):
 class UserCreate(UserBase):
     password: str
 
+class UserUpdate(BaseModel):
+    username: str | None = None
+    email: EmailStr | None = None
+    fname: str | None = None
+    lname: str | None = None
+
 class VerifyEmailRequest(BaseModel):
     email: EmailStr
     verificationCode: str
