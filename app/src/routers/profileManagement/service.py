@@ -9,6 +9,8 @@ from src.services import Encryption, Universal
 from src.routers.helpers import exceptions
 from src.routers.helpers.utils import AuthContext
 from src.routers.profileManagement import models
+from src.services import LiteStore
+from src.helpers.dates import DateUtil
 
 class Srcs(exceptions.SrcDefinition):
     GET_USER = "GET_USER"
@@ -196,6 +198,21 @@ class ProfileService:
                 changes.append("username")
             
             if userData.email is not None and userData.email != targetUser.email:
+                # Check if email was just recently changed in activity logs
+                if targetUser.activityLogs:
+                    count = 20
+                    for log in sorted(targetUser.activityLogs, key=lambda x: x.created, reverse=True):
+                        if log.title == "Profile Updated" and log.extraInfo and "email" in log.extraInfo.get("updatedFields", []) and DateUtil.minutesBetween(DateUtil.now(), log.created) < 30:
+                            raise exceptions.ClientError(
+                                internal="User '{}' attempted to change email again too soon.".format(targetUser.id),
+                                public="You cannot change your email address again so soon after a recent change."
+                            ).src(Srcs.UPDATE_USER)
+                        
+                        if count <= 0:
+                            break
+                        else:
+                            count -= 1
+                
                 # Change email verification status if email is updated
                 targetUser.email = userData.email
                 targetUser.emailVerified = False
@@ -223,6 +240,7 @@ class ProfileService:
                 log = entities.ActivityLog(
                     title="Profile Updated",
                     description="Updated fields: {}".format(", ".join(changes)),
+                    extraInfo={"updatedFields": changes},
                     userID=targetUser.id
                 )
                 db.add(log)

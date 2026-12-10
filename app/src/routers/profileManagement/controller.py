@@ -80,6 +80,7 @@ def resend_verification(ctx: auth, db: db_required) -> responses.MessageResponse
     "/update", 
     description="Update user profile information.",
     responses=utils.translate_error_responses(
+        exceptions.ClientError(public="You cannot change your email address again so soon after a recent change."),
         exceptions.AppError()
     )
 )
